@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المُعَلِّم سُوفت الشامل | Eng. Ali Iessa</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0A1128">
+    <link rel="apple-touch-icon" href="logo.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060B19;
+            --bg-card: #0E1730;
+            --gold-primary: #D4AF37;
+            --gold-light: #F3E5AB;
+            --gold-gradient: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            --text-main: #FFFFFF;
+            --text-muted: #94A3B8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at top, #121E42 0%, var(--bg-dark) 100%); color: var(--text-main); min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; }
+        #splash-screen { position: fixed; inset: 0; background: radial-gradient(circle, #142147 0%, #050814 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.6s ease, visibility 0.6s ease; }
+        #splash-screen img { width: 150px; height: 150px; border-radius: 50%; border: 3px solid var(--gold-primary); box-shadow: 0 0 35px rgba(212, 175, 55, 0.5); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); } 50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(212, 175, 55, 0.8); } 100% { transform: scale(1); box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); } }
+        header { text-align: center; padding: 20px 15px 15px; border-bottom: 1px solid rgba(212, 175, 55, 0.2); background: rgba(10, 17, 40, 0.85); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; }
+        .header-top { display: flex; align-items: center; justify-content: space-between; max-width: 800px; margin: 0 auto; }
+        .brand-info { display: flex; align-items: center; gap: 12px; }
+        .brand-logo { width: 55px; height: 55px; border-radius: 50%; border: 2px solid var(--gold-primary); object-fit: cover; box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+        .brand-text h1 { font-size: 1.25rem; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+        .brand-text p { font-size: 0.78rem; color: var(--gold-light); letter-spacing: 0.5px; }
+        .auth-btn { background: rgba(212, 175, 55, 0.15); border: 1px solid var(--gold-primary); color: var(--gold-light); padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; font-weight: 700; }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .grid-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 25px; }
+        .menu-card { background: var(--bg-card); border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 16px; padding: 20px 15px; text-align: center; cursor: pointer; transition: all 0.3s ease; }
+        .menu-card:hover, .menu-card.active { border-color: var(--gold-primary); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.2); background: linear-gradient(145deg, #132044, #0B1226); }
+        .menu-card .icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+        .menu-card h3 { font-size: 0.95rem; color: var(--gold-light); margin-bottom: 4px; }
+        .menu-card span { font-size: 0.75rem; color: var(--text-muted); }
+        .tool-section { display: none; background: var(--bg-card); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 18px; padding: 20px; animation: fadeIn 0.4s ease; }
+        .tool-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title { color: var(--gold-primary); font-size: 1.15rem; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(212, 175, 55, 0.2); display: flex; align-items: center; justify-content: space-between; }
+        .upload-box { border: 2px dashed rgba(212, 175, 55, 0.5); border-radius: 14px; padding: 25px; text-align: center; margin-bottom: 15px; cursor: pointer; background: rgba(6, 11, 25, 0.5); }
+        .upload-box:hover { border-color: var(--gold-primary); background: rgba(212, 175, 55, 0.05); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; color: var(--gold-light); margin-bottom: 6px; }
+        input[type="text"], input[type="range"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.3); background: #070D1E; color: #fff; font-size: 0.9rem; }
+        .btn-gold { width: 100%; padding: 14px; border: none; border-radius: 12px; background: var(--gold-gradient); color: #060B19; font-weight: 900; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3); margin-top: 10px; }
+        .btn-outline { width: 100%; padding: 11px; border: 1px solid var(--gold-primary); border-radius: 10px; background: transparent; color: var(--gold-light); font-weight: 700; cursor: pointer; margin-top: 8px; }
+        .stats-box { background: #070D1E; border-radius: 12px; padding: 15px; margin-top: 15px; border: 1px solid rgba(212, 175, 55, 0.2); font-size: 0.88rem; }
+        .progress-container { width: 100%; height: 10px; background: #1E293B; border-radius: 10px; overflow: hidden; margin: 12px 0; display: none; }
+        .progress-bar { height: 100%; width: 0%; background: var(--gold-gradient); transition: width 0.3s; }
+        .cmd-item { background: #070D1E; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-right: 3px solid var(--gold-primary); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .cmd-code { font-family: monospace; color: #38BDF8; font-size: 0.85rem; direction: ltr; text-align: left; }
+        .copy-btn { background: rgba(212, 175, 55, 0.2); color: var(--gold-light); border: 1px solid var(--gold-primary); padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.75rem; }
+        #screen-test-overlay { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; color: #fff; font-weight: bold; text-shadow: 0 0 5px #000; cursor: pointer; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(8, 14, 33, 0.95); border-top: 1px solid rgba(212, 175, 55, 0.35); display: flex; justify-content: space-around; padding: 10px 5px; z-index: 999; backdrop-filter: blur(10px); }
+        .nav-link { text-decoration: none; color: var(--gold-light); font-size: 0.78rem; display: flex; flex-direction: column; align-items: center; font-weight: 700; }
+        .nav-link span.badge { background: rgba(212, 175, 55, 0.15); padding: 4px 12px; border-radius: 15px; border: 1px solid rgba(212, 175, 55, 0.4); }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: var(--bg-card); border: 1px solid var(--gold-primary); border-radius: 18px; padding: 25px; width: 100%; max-width: 400px; }
+    </style>
+</head>
+<body>
+    <div id="splash-screen">
+        <img src="logo.png" alt="المعلم سوفت">
+        <h2 style="color: #D4AF37; margin-top: 18px; font-weight: 900;">المُعَلِّم سُوفت الشامل</h2>
+        <p style="color: #F3E5AB; font-size: 0.9rem; margin-top: 5px;">تطوير: المهندس علي عيسى | Eng. Ali Iessa</p>
+    </div>
+    <header>
+        <div class="header-top">
+            <div class="brand-info">
+                <img src="logo.png" alt="Logo" class="brand-logo">
+                <div class="brand-text" style="text-align: right;">
+                    <h1>المُعَلِّم سُوفت</h1>
+                    <p>Eng. Ali Iessa • All-in-One Suite</p>
+                </div>
+            </div>
+            <button class="auth-btn" id="userBtn" onclick="openAuthModal()">تسجيل الدخول</button>
+        </div>
+    </header>
+    <div class="container">
+        <div class="grid-menu">
+            <div class="menu-card active" onclick="switchTab('backup', this)"><span class="icon">📦</span><h3>الاستنساخ والضغط الذكي</h3><span>تجهيز حزمة قبل السوفتوير</span></div>
+            <div class="menu-card" onclick="switchTab('contacts', this)"><span class="icon">📇</span><h3>مدير الأسماء VCF</h3><span>دمج وتنظيف المكرر</span></div>
+            <div class="menu-card" onclick="switchTab('diag', this)"><span class="icon">🛠️</span><h3>فحص الهاردوير والشاشة</h3><span>اختبار البكسلات والبطارية</span></div>
+            <div class="menu-card" onclick="switchTab('adb', this)"><span class="icon">💻</span><h3>أدوات ADB والشبكة</h3><span>أوامر الصيانة وباركود Wi-Fi</span></div>
+        </div>
+        <div id="section-backup" class="tool-section active">
+            <div class="section-title"><span>📦 الاستنساخ والضغط الذكي (.msoft)</span><small style="color: #94A3B8; font-size: 0.75rem;">معالجة محلية 100%</small></div>
+            <div class="upload-box" onclick="document.getElementById('backupFiles').click()">
+                <div style="font-size: 2.2rem; margin-bottom: 8px;">📁</div>
+                <p style="font-weight: 700; color: #F3E5AB;">اضغط لاختيار الصور، الأسماء، والملفات</p>
+                <p style="font-size: 0.78rem; color: #94A3B8; margin-top: 4px;">يتم ضغط الصور بذكاء وجمع كافة الملفات في حزمة واحدة جاهزة للنقل</p>
+                <input type="file" id="backupFiles" multiple hidden onchange="handleFilesSelected(this.files)">
+            </div>
+            <div class="stats-box" id="backupStats" style="display: none;"></div>
+            <div class="form-group" style="margin-top: 15px;">
+                <label>قوة ضغط الصور الذكي: <span id="qualityVal" style="color: #D4AF37; font-weight: bold;">70%</span></label>
+                <input type="range" id="compressQuality" min="30" max="95" value="70" oninput="document.getElementById('qualityVal').innerText = this.value + '%'">
+            </div>
+            <div class="form-group">
+                <label>اسم حزمة الاستنساخ:</label>
+                <input type="text" id="backupName" value="Backup_Almo3lmSoft">
+            </div>
+            <div class="progress-container" id="progressBox"><div class="progress-bar" id="progressBar"></div></div>
+            <button class="btn-gold" onclick="startSmartBackup()">⚡ بدء الضغط وإنشاء حزمة الاستنساخ</button>
+        </div>
+        <div id="section-contacts" class="tool-section">
+            <div class="section-title"><span>📇 دمج وتنظيف ملفات الأسماء (VCF)</span></div>
+            <div class="upload-box" onclick="document.getElementById('vcfInput').click()">
+                <div style="font-size: 2rem;">👥</div>
+                <p style="color: #F3E5AB; font-weight: 700;">اختر ملفات الأسماء (.vcf)</p>
+                <input type="file" id="vcfInput" accept=".vcf" multiple hidden onchange="processVCF(this.files)">
+            </div>
+            <div class="stats-box" id="vcfResult" style="display: none;"></div>
+        </div>
+        <div id="section-diag" class="tool-section">
+            <div class="section-title"><span>🛠️ فحص الشاشة والبطارية والنظام</span></div>
+            <div class="stats-box" id="deviceSpecs" style="margin-top: 0; margin-bottom: 15px;">جاري قراءة بيانات الجهاز...</div>
+            <button class="btn-gold" onclick="startScreenTest()">🎨 بدء فحص الشاشة والبكسلات الميتة</button>
+            <button class="btn-outline" onclick="checkBattery()">🔋 تحديث حالة البطارية والطاقة</button>
+        </div>
+        <div id="section-adb" class="tool-section">
+            <div class="section-title"><span>💻 أوامر ADB السريعة وأدوات الشبكة</span></div>
+            <div class="cmd-item"><div><strong style="font-size: 0.85rem; color: #F3E5AB;">فحص الأجهزة المتصلة:</strong><div class="cmd-code">adb devices</div></div><button class="copy-btn" onclick="copyCmd('adb devices')">نسخ</button></div>
+            <div class="cmd-item"><div><strong style="font-size: 0.85rem; color: #F3E5AB;">إعادة التشغيل لوضع Fastboot:</strong><div class="cmd-code">adb reboot bootloader</div></div><button class="copy-btn" onclick="copyCmd('adb reboot bootloader')">نسخ</button></div>
+            <div class="cmd-item"><div><strong style="font-size: 0.85rem; color: #F3E5AB;">إعادة التشغيل لوضع الريكفري:</strong><div class="cmd-code">adb reboot recovery</div></div><button class="copy-btn" onclick="copyCmd('adb reboot recovery')">نسخ</button></div>
+            <h4 style="color: #D4AF37; margin: 15px 0 10px;">📶 توليد QR Code لشبكة Wi-Fi</h4>
+            <div class="form-group"><input type="text" id="wifiSsid" placeholder="اسم الشبكة (SSID)"></div>
+            <div class="form-group"><input type="text" id="wifiPass" placeholder="كلمة مرور الشبكة"></div>
+            <button class="btn-gold" onclick="generateWifiQR()">توليد باركود الشبكة</button>
+            <div id="qrOutput" style="justify-content: center; margin-top: 15px; background: #fff; padding: 15px; border-radius: 12px; display: none;"></div>
+        </div>
+    </div>
+    <div id="screen-test-overlay" onclick="nextScreenColor()">اضغط على الشاشة لتبديل اللون</div>
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <h3 style="color: #D4AF37; margin-bottom: 15px; text-align: center;">بوابة أعضاء المُعَلِّم سُوفت</h3>
+            <div class="form-group"><label>الاسم الكامل أو اسم الورشة:</label><input type="text" id="usernameInput" placeholder="مثال: م. علي عيسى"></div>
+            <button class="btn-gold" onclick="saveUser()">حفظ وتسجيل الدخول</button>
+            <button class="btn-outline" onclick="closeAuthModal()">إغلاق</button>
+        </div>
+    </div>
+    <nav class="bottom-nav">
+        <a href="https://youtube.com/@almo3lmsoft" target="_blank" class="nav-link"><span class="badge">▶️ يوتيوب المعلم سوفت</span></a>
+        <a href="https://t.me/almo3lmsoft" target="_blank" class="nav-link"><span class="badge">✈️ قناة التليجرام</span></a>
+        <a href="javascript:void(0)" onclick="alert('تطوير وبرمجة: المهندس علي عيسى - قناة المعلم سوفت @almo3lmsoft')" class="nav-link"><span class="badge">👨‍💻 م. علي عيسى</span></a>
+    </nav>
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => { const s = document.getElementById('splash-screen'); s.style.opacity = '0'; setTimeout(() => s.style.visibility = 'hidden', 600); }, 1500);
+            loadUser(); loadDeviceSpecs();
+        });
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.menu-card').forEach(c => c.classList.remove('active')); el.classList.add('active');
+            document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active')); document.getElementById('section-' + tabId).classList.add('active');
+        }
+        let selectedFiles = [];
+        function handleFilesSelected(files) {
+            selectedFiles = Array.from(files);
+            let totalSize = selectedFiles.reduce((acc, f) => acc + f.size, 0);
+            const stats = document.getElementById('backupStats'); stats.style.display = 'block';
+            stats.innerHTML = `✅ تم اختيار <strong>${selectedFiles.length}</strong> ملفات<br>📊 الحجم الأصلي: <strong>${(totalSize / (1024*1024)).toFixed(2)} MB</strong>`;
+        }
+        function compressImage(file, quality) {
+            return new Promise((resolve) => {
+                const reader = new FileReader(); reader.readAsDataURL(file);
+                reader.onload = (e) => {
+                    const img = new Image(); img.src = e.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height;
+                        canvas.getContext('2d').drawImage(img, 0, 0);
+                        canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality / 100);
+                    };
+                };
+            });
+        }
+        async function startSmartBackup() {
+            if (!selectedFiles.length) return alert('يرجى اختيار الملفات أولاً!');
+            const zip = new JSZip(); const quality = parseInt(document.getElementById('compressQuality').value);
+            const progressBox = document.getElementById('progressBox'); const progressBar = document.getElementById('progressBar'); const stats = document.getElementById('backupStats');
+            progressBox.style.display = 'block'; progressBar.style.width = '5%';
+            let originalTotal = 0, processedCount = 0;
+            zip.file("Almo3lmSoft_Info.txt", "تم إنشاء النسخة بواسطة تطبيق المعلم سوفت الشامل - تطوير المهندس علي عيسى (@almo3lmsoft)");
+            for (const file of selectedFiles) {
+                originalTotal += file.size;
+                if (file.type.startsWith('image/') && !file.type.includes('gif')) {
+                    zip.file("Photos/" + file.name, await compressImage(file, quality));
+                } else { zip.file("Files/" + file.name, file); }
+                processedCount++; progressBar.style.width = Math.round((processedCount / selectedFiles.length) * 80) + '%';
+            }
+            const content = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 9 } });
+            progressBar.style.width = '100%';
+            const savedPercent = Math.max(0, Math.round((1 - (content.size / originalTotal)) * 100));
+            const fileName = (document.getElementById('backupName').value || 'Backup_Almo3lmSoft') + '.msoft.zip';
+            stats.innerHTML = `🎉 <strong>اكتمل الاستنساخ!</strong><br>📦 الأصلي: ${(originalTotal / (1024*1024)).toFixed(2)} MB | ⚡ المضغوط: <strong>${(content.size / (1024*1024)).toFixed(2)} MB</strong> (توفير ${savedPercent}%)`;
+            const link = document.createElement('a'); link.href = URL.createObjectURL(content); link.download = fileName; link.click();
+        }
+        async function processVCF(files) {
+            if (!files.length) return;
+            let combinedText = ""; for (const file of files) combinedText += await file.text() + "
+";
+            const cards = combinedText.split("BEGIN:VCARD").filter(c => c.trim().length > 0);
+            const uniqueCards = Array.from(new Set(cards.map(c => c.trim())));
+            const finalVcf = uniqueCards.map(c => "BEGIN:VCARD
+" + c).join("
+");
+            const resBox = document.getElementById('vcfResult'); resBox.style.display = 'block';
+            resBox.innerHTML = `📊 المقروءة: <strong>${cards.length}</strong> | ✨ الصافية: <strong>${uniqueCards.length}</strong><br><button class="btn-gold" onclick="downloadTextFile('Contacts_Almo3lmSoft.vcf', \`${finalVcf.replace(/`/g, '')}\`)">⬇️ تحميل الأسماء النظيفة</button>`;
+        }
+        function downloadTextFile(filename, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/vcard' })); a.download = filename; a.click(); }
+        function loadDeviceSpecs() {
+            document.getElementById('deviceSpecs').innerHTML = `📱 <strong>النظام:</strong> ${navigator.platform}<br>🖥️ <strong>الشاشة:</strong> ${window.screen.width} × ${window.screen.height}<br>🧠 <strong>الأنوية:</strong> ${navigator.hardwareConcurrency || 'غير متاح'}<br>🌐 <strong>الاتصال:</strong> ${navigator.onLine ? 'متصل 🟢' : 'أوفلاين 🟡'}`;
+            checkBattery();
+        }
+        function checkBattery() { if ('getBattery' in navigator) navigator.getBattery().then(b => { document.getElementById('deviceSpecs').innerHTML += `<br>🔋 <strong>البطارية:</strong> ${Math.round(b.level * 100)}% (${b.charging ? 'يشحن ⚡' : 'بطارية 🔋'})`; }); }
+        const colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFFFF', '#000000']; let colorIndex = 0;
+        function startScreenTest() { colorIndex = 0; const o = document.getElementById('screen-test-overlay'); o.style.display = 'flex'; o.style.backgroundColor = colors[0]; }
+        function nextScreenColor() { colorIndex++; const o = document.getElementById('screen-test-overlay'); if (colorIndex >= colors.length) o.style.display = 'none'; else o.style.backgroundColor = colors[colorIndex]; }
+        function copyCmd(cmd) { navigator.clipboard.writeText(cmd); alert('تم النسخ: ' + cmd); }
+        function generateWifiQR() {
+            const ssid = document.getElementById('wifiSsid').value.trim(), pass = document.getElementById('wifiPass').value.trim();
+            if (!ssid) return alert('أدخل اسم الشبكة');
+            const qrDiv = document.getElementById('qrOutput'); qrDiv.innerHTML = ''; qrDiv.style.display = 'flex';
+            new QRCode(qrDiv, { text: `WIFI:T:WPA;S:${ssid};P:${pass};;`, width: 180, height: 180 });
+        }
+        function openAuthModal() { document.getElementById('authModal').style.display = 'flex'; }
+        function closeAuthModal() { document.getElementById('authModal').style.display = 'none'; }
+        function saveUser() { const n = document.getElementById('usernameInput').value.trim(); if (n) { localStorage.setItem('msoft_user', n); loadUser(); closeAuthModal(); } }
+        function loadUser() { const s = localStorage.getItem('msoft_user'); if (s) document.getElementById('userBtn').innerText = '👤 ' + s; }
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    </script>
+</body>
+</html>

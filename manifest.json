@@ -1,0 +1,18 @@
+{
+  "name": "المعلم سوفت الشامل - Eng. Ali Iessa",
+  "short_name": "المعلم سوفت",
+  "description": "تطبيق الاستنساخ والضغط الذكي وأدوات الصيانة الشاملة من تطوير المهندس علي عيسى",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#060B19",
+  "theme_color": "#0A1128",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
